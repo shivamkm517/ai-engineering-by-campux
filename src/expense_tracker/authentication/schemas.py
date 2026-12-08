@@ -3,6 +3,10 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+def _normalize_email(value: EmailStr) -> str:
+    return str(value).strip().lower()
+
+
 class UserRegister(BaseModel):
     username: str = Field(min_length=3, max_length=50)
     email: EmailStr
@@ -18,7 +22,7 @@ class UserRegister(BaseModel):
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
-        return str(value).strip().lower()
+        return _normalize_email(value)
 
     @field_validator("password")
     @classmethod
@@ -30,7 +34,12 @@ class UserRegister(BaseModel):
 
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=1)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return _normalize_email(value)
 
 
 class UserResponse(BaseModel):
